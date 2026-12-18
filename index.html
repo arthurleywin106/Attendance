@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Little Something</title>
+<meta name="claude:search" content="A cute pastel interactive greeting: a small attendance stamp, a kawaii gift box with a face that you tap three times to burst out hearts and sweets, then a handwritten-style note. Like a digital love letter or surprise card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#ffeef3; --ink:#4a2b3a; --muted:#8f6c7b; --line:#f6cfdb; --card:#fffafc;
+  --accent:#e5436f; --accent-d:#b92f55; --box:#ffb3c6; --lid:#ff8aa6; --rib:#ffe08a; --green:#2c9c74; --dot:#f3c2d0;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#231820;--ink:#ffe9f0;--muted:#c4a0b0;--line:#4a2f3c;--card:#33212b;--accent:#ff7b9f;--accent-d:#c9507a;--box:#e98ba5;--lid:#ff7b9f;--green:#5fd3a8;--dot:#5a3a49;}
+}
+:root[data-theme="dark"]{--bg:#231820;--ink:#ffe9f0;--muted:#c4a0b0;--line:#4a2f3c;--card:#33212b;--accent:#ff7b9f;--accent-d:#c9507a;--box:#e98ba5;--lid:#ff7b9f;--green:#5fd3a8;--dot:#5a3a49;}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:22px;overflow-x:hidden}
+.float{position:fixed;font-size:26px;opacity:.5;pointer-events:none;z-index:0}
+main{width:min(100%,430px);position:relative;z-index:1}
+.dots{display:flex;gap:7px;justify-content:center;margin-bottom:30px}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--dot);transition:width .3s,background .3s}
+.dot.on{width:24px;background:var(--accent)}
+.step{display:none}
+.step.active{display:block;animation:in .4s ease both}
+h1{margin:0 0 10px;font-size:clamp(32px,9.5vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+p{margin:0;color:var(--muted);font-size:17px;line-height:1.6;font-weight:500}
+.actions{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;min-height:56px;position:relative}
+button{font:inherit;touch-action:manipulation}
+.btn{border:0;border-radius:99px;padding:14px 26px;min-height:50px;font-weight:800;font-size:16px;background:var(--accent);color:#fff;box-shadow:0 5px 0 var(--accent-d);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--accent-d)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accent-d)}
+.btn:focus-visible,.box:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.btn:disabled{opacity:.7;cursor:default;transform:translateY(3px);box-shadow:0 2px 0 var(--accent-d)}
+.btn.ghost{background:transparent;color:var(--muted);box-shadow:none;border:2px dashed var(--line);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.show-in{animation:in .5s ease both}
+.reg{margin-top:22px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;font-weight:800;font-size:18px;position:relative}
+.reg span:first-child::after{content:" 🌷"}
+.stamp{padding:4px 12px;border:3px solid var(--green);color:var(--green);border-radius:10px;font-weight:800;font-size:20px;letter-spacing:.06em;transform:rotate(-8deg) scale(2.4);opacity:0}
+.stamp.show{animation:stamp .45s cubic-bezier(.2,1.4,.4,1) forwards}
+.verdict{margin-top:14px;min-height:26px;font-weight:700;font-size:15.5px}
+.stage{height:270px;margin-top:10px;display:flex;justify-content:center;align-items:flex-end}
+.bob{animation:bob 2.8s ease-in-out infinite}
+.bob.stop{animation:none}
+.box{display:block;width:210px;height:220px;padding:0;border:0;background:transparent;cursor:pointer}
+.box svg{width:100%;height:100%;overflow:visible;transform-origin:50% 92%;will-change:transform}
+.box *{pointer-events:none}
+.box svg.wig{animation:wig .32s ease}
+.box svg.shk{animation:shk .38s ease}
+.box svg.pop{animation:squash .35s ease}
+.lid{transform-box:fill-box;transform-origin:center}
+.box.open .lid{animation:lidfly .55s cubic-bezier(.2,.7,.3,1) forwards}
+.face .m,.face .e{display:none}
+.box .m-a,.box .e-o{display:block}
+.box.s1 .m-a,.box.s2 .m-a,.box.open .m-a,.box.open .e-o{display:none}
+.box.s1 .m-b{display:block}
+.box.s2 .m-c{display:block}
+.box.open .m-d,.box.open .e-h{display:block}
+.hint{text-align:center;color:var(--muted);font-weight:700;min-height:26px;font-size:15.5px}
+.note{margin-top:6px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:26px 22px 24px;position:relative;transform:rotate(-1deg)}
+.note::before{content:"";position:absolute;left:50%;top:-12px;margin-left:-38px;width:76px;height:24px;background:var(--rib);opacity:.85;border-radius:4px;transform:rotate(2deg)}
+.note h1{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:clamp(40px,12vw,52px);font-weight:700;color:var(--accent);margin-bottom:12px}
+.note p{color:var(--ink);margin-bottom:10px;font-size:17px}
+.note p:last-child{margin:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes stamp{to{opacity:1;transform:rotate(-8deg) scale(1)}}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes shk{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-9px) rotate(-5deg)}30%{transform:translateX(9px) rotate(5deg)}45%{transform:translateX(-8px) rotate(-4deg)}60%{transform:translateX(8px) rotate(4deg)}80%{transform:translateX(-3px)}}
+@keyframes squash{0%{transform:scale(1)}30%{transform:scale(1.14,.84)}65%{transform:scale(.94,1.1)}100%{transform:scale(1)}}
+@keyframes lidfly{0%{transform:none;opacity:1}100%{transform:translate(60px,-170px) rotate(35deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<span class="float" style="left:6%;top:12%">🌸</span>
+<span class="float" style="right:8%;top:9%;animation-delay:-2s">✨</span>
+<span class="float" style="left:10%;bottom:14%;animation-delay:-4s">💗</span>
+<span class="float" style="right:7%;bottom:18%;animation-delay:-1s">🌷</span>
+<span class="float" style="left:46%;top:4%;font-size:20px;animation-delay:-3s">🍓</span>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main aria-live="polite">
+<div class="dots" aria-hidden="true"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+
+<section class="step active" id="intro">
+  <h1>Miruuuuu!</h1>
+  <p>I could have just sent a message for thuss, but that's not how I do itttt.</p>
+  <div class="actions"><button type="button" class="btn" id="go">Okay, go on</button></div>
+</section>
+
+<section class="step" id="attendance">
+  <h1>Attendance, please.</h1>
+  <p>Just dropping in mark my attendaance in your mind and heart.....</p>
+  <div class="reg"><span>Ariii</span><span class="stamp" id="stamp">PRESENT</span></div>
+  <div class="verdict" id="verdict"></div>
+  <div class="actions">
+    <button type="button" class="btn" id="mark">Mark my attendance, Your Highness</button>
+    <button type="button" class="btn ghost" id="nope">Pretend I wasn’t here</button>
+    <button type="button" class="btn" id="toGift" hidden>Next</button>
+  </div>
+</section>
+
+<section class="step" id="giftStep">
+  <h1 id="giftTitle">A box full of loviess for youuu!</h1>
+  <p id="giftSub">💗💗💗💗💗💗💗</p>
+  <div class="stage">
+    <div class="bob">
+      <button class="box" id="box" type="button" aria-label="Open the gift box">
+        <svg viewBox="0 0 200 210" aria-hidden="true">
+          <ellipse cx="100" cy="200" rx="64" ry="8" fill="#000" opacity=".1"/>
+          <rect x="38" y="98" width="124" height="96" rx="16" fill="var(--box)"/>
+          <circle cx="56" cy="118" r="4" fill="#fff" opacity=".5"/><circle cx="146" cy="176" r="4" fill="#fff" opacity=".5"/><circle cx="52" cy="176" r="3" fill="#fff" opacity=".5"/>
+          <g class="face" stroke="#7a2f4a" stroke-width="3.5" stroke-linecap="round" fill="none">
+            <g class="e e-o" stroke="none" fill="#5a2339"><circle cx="78" cy="140" r="6"/><circle cx="122" cy="140" r="6"/><circle cx="80" cy="138" r="2" fill="#fff"/><circle cx="124" cy="138" r="2" fill="#fff"/></g>
+            <g class="e e-h"><path d="M70 142 Q78 131 86 142"/><path d="M114 142 Q122 131 130 142"/></g>
+            <ellipse cx="62" cy="153" rx="8" ry="5" fill="#ff7f9f" opacity=".55" stroke="none"/><ellipse cx="138" cy="153" rx="8" ry="5" fill="#ff7f9f" opacity=".55" stroke="none"/>
+            <path class="m m-a" d="M91 151 Q100 160 109 151"/>
+            <ellipse class="m m-b" cx="100" cy="154" rx="4.5" ry="6" fill="#5a2339" stroke="none"/>
+            <path class="m m-c" d="M89 156 Q94.5 149 100 156 T111 156"/>
+            <path class="m m-d" d="M88 148 Q100 172 112 148 Z" fill="#5a2339"/>
+          </g>
+          <g class="lid">
+            <rect x="30" y="68" width="140" height="38" rx="14" fill="var(--lid)"/>
+            <rect x="90" y="68" width="20" height="38" fill="var(--rib)"/>
+            <ellipse cx="82" cy="60" rx="17" ry="11" fill="var(--rib)" transform="rotate(-22 82 60)"/>
+            <ellipse cx="118" cy="60" rx="17" ry="11" fill="var(--rib)" transform="rotate(22 118 60)"/>
+            <circle cx="100" cy="66" r="9" fill="#ffc94d"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="hint" id="hint">Tap the box</div>
+  <div class="actions" style="justify-content:center"><button type="button" class="btn" id="toEnd" hidden>Read the last note 💌</button></div>
+</section>
+
+<section class="step" id="ending">
+  <div class="note">
+    <h1>Take care, miruuu.</h1>
+    <p>I know you’ve got a busy day, and lots of things to do but relax a bit too and scatter the goddess charm everywhere. Let the mind rest a little too..</p>
+    <p>I am manifesting in full powerr, work gets completed soon ❤️</p>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const steps=[...document.querySelectorAll('.step')],dots=[...document.querySelectorAll('.dot')];
+function show(id){steps.forEach((s,i)=>{const on=s.id===id;s.classList.toggle('active',on);if(on)dots.forEach((d,j)=>d.classList.toggle('on',j===i))})}
+$('go').onclick=()=>show('attendance');
+
+/* particles */
+const cv=$('fx'),ctx=cv.getContext('2d');let parts=[],raf=0;
+const DPR=Math.min(window.devicePixelRatio||1,1.5);
+function size(){cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+size();addEventListener('resize',size);
+const cols=['#ff8aa6','#ffe08a','#ffc2d1','#8fdcc0','#b7c9ff','#ffffff'];
+const goodies=['❤️','💖','💕','🍫','🍬','🌸','✨','🧸','🍓','🎀','💌','🧁'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sprites={};
+function sprite(e){if(sprites[e])return sprites[e];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,32,36);return sprites[e]=c}
+[...goodies,'💗','✨','🌸','💖'].forEach(sprite);
+function add(x,y,vx,vy,e,life){if(parts.length>170)parts.splice(0,parts.length-170);parts.push({x,y,vx,vy,r:Math.random()*6,vr:Math.random()*.2-.1,s:20+Math.random()*16,img:e?sprite(e):null,c:pick(cols),life,t:0});if(!raf)raf=requestAnimationFrame(tick)}
+function burst(x,y,n){for(let i=0;i<Math.min(n,18);i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;add(x,y,Math.cos(a)*s,Math.sin(a)*s-4,Math.random()<.6?pick(['💗','✨','🌸','💖']):null,80+Math.random()*60)}}
+let showerIv=0;
+function stopFx(){clearInterval(showerIv);parts=[]}
+function shower(x,y){
+  let n=0;clearInterval(showerIv);
+  const hearts=['❤️','💗','💖','💕','💞','💘','💝','✨'];
+  showerIv=setInterval(()=>{
+    for(let i=0;i<6;i++){
+      const a=-Math.PI/2+(Math.random()-.5)*.85;
+      const speed=8+Math.random()*5;
+      add(x+(Math.random()-.5)*34,y+(Math.random()-.5)*12,Math.cos(a)*speed,Math.sin(a)*speed,Math.random()<.9?pick(hearts):pick(['🌸','✨']),105+Math.random()*45);
+    }
+    if(++n>=34){clearInterval(showerIv);showerIv=0}
+  },55);
+}
+function tick(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.t<p.life&&p.y<innerHeight+40);
+  for(const p of parts){
+    p.t++;p.vy+=.15;p.vx*=.994;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+    ctx.globalAlpha=Math.min(1,(p.life-p.t)/20);
+    const c=Math.cos(p.r),s=Math.sin(p.r);ctx.setTransform(DPR*c,DPR*s,-DPR*s,DPR*c,DPR*p.x,DPR*p.y);
+    if(p.img)ctx.drawImage(p.img,-p.s/2,-p.s/2,p.s,p.s);
+    else{ctx.fillStyle=p.c;ctx.fillRect(-p.s/4,-3,p.s/2,6)}
+  }
+  ctx.globalAlpha=1;
+  raf=parts.length?requestAnimationFrame(tick):0;
+  if(!raf){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,innerWidth,innerHeight)}
+}
+
+/* attendance */
+const nope=$('nope'),verdict=$('verdict');
+const dodges=['Nice try.','Too slow.','Nope, I’m quick.','You’re not getting out of this.'];
+let dc=0;
+function dodge(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  nope.style.transform=`translate(${Math.random()*140-70}px,${Math.random()*60-30}px) rotate(${Math.random()*16-8}deg)`;
+  verdict.textContent=dodges[dc++%dodges.length];
+}
+nope.addEventListener('mouseenter',dodge);
+nope.addEventListener('touchstart',dodge,{passive:false});
+nope.addEventListener('click',dodge);
+$('mark').onclick=()=>{
+  $('mark').hidden=true;nope.hidden=true;
+  $('stamp').classList.add('show');
+  verdict.textContent='Attendance recorded. 💗';
+  const t=$('toGift');t.hidden=false;t.classList.add('show-in');
+  burst(innerWidth/2,innerHeight*.4,26);
+};
+$('toGift').onclick=()=>show('giftStep');
+
+/* gift */
+const box=$('box'),svg=box.querySelector('svg'),hint=$('hint');
+let taps=0;
+function play(c){svg.classList.remove('wig','shk','pop');void svg.getBoundingClientRect();svg.classList.add(c)}
+box.onclick=()=>{
+  if(taps>=3)return;
+  taps++;box.parentNode.classList.add('stop');
+  const r=box.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.49;
+  if(taps===1){box.classList.add('s1');play('wig');hint.textContent='Hehe, that tickles';if(navigator.vibrate)navigator.vibrate(20)}
+  else if(taps===2){box.classList.remove('s1');box.classList.add('s2');play('shk');hint.textContent='One more…';burst(cx,cy+40,8);if(navigator.vibrate)navigator.vibrate([30,40,30])}
+  else{
+    box.classList.remove('s2');box.classList.add('open');play('pop');
+    hint.textContent='Ta-da!';
+    $('giftTitle').textContent='For you.';
+    $('giftSub').textContent='A little something, just because.';
+    setTimeout(()=>shower(cx,cy),200);
+    if(navigator.vibrate)navigator.vibrate([60,30,120]);
+    setTimeout(()=>{const b=$('toEnd');b.hidden=false;b.classList.add('show-in')},2600);
+  }
+};
+function finishGiftEffects(){
+  clearInterval(showerIv);showerIv=0;
+  parts=[];
+  if(raf)cancelAnimationFrame(raf);
+  raf=0;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  svg.classList.remove('wig','shk','pop');
+  box.classList.remove('open','s1','s2');
+  box.parentNode.classList.add('stop');
+}
+$('toEnd').onclick=()=>{finishGiftEffects();show('ending')};
+</script>
+</body>
+</html>
